@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FormCraft — Build & Share Forms</title>
+  <meta name="description" content="FormCraft is a minimal, powerful form builder. Create forms, share them, and collect responses — no account needed for respondents." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+
+  <!-- React + Babel standalone (CDN, no build step) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Axios for HTTP -->
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- Page components loaded before app.js -->
+  <script type="text/babel" src="/pages/LandingPage.js"   data-presets="react"></script>
+  <script type="text/babel" src="/pages/LoginPage.js"     data-presets="react"></script>
+  <script type="text/babel" src="/pages/RegisterPage.js"  data-presets="react"></script>
+  <script type="text/babel" src="/pages/DashboardPage.js" data-presets="react"></script>
+  <script type="text/babel" src="/pages/FormBuilderPage.js" data-presets="react"></script>
+  <script type="text/babel" src="/pages/FormViewPage.js"  data-presets="react"></script>
+  <script type="text/babel" src="/pages/FormResponsesPage.js" data-presets="react"></script>
+  <script type="text/babel" src="/app.js"                 data-presets="react"></script>
+</body>
+</html>
