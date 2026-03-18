@@ -1,35 +1,60 @@
-// ── app.js — Root Router & Auth Context ──────────────────────────────────────
+/**
+ * app.js — This is the "General Manager" of our frontend.
+ * It handles login state, decides which page to show (Routing), 
+ * and sets up our shared data library (Axios).
+ */
+
 const { useState, useEffect, useContext, createContext, useCallback } = React;
 
-// Auth Context
+/**
+ * AUTH CONTEXT
+ * This is like a "Global Bulletin Board" that stores whether a user is logged in.
+ * Any page in the app can check this board.
+ */
 const AuthContext = createContext(null);
 window.useAuth = () => useContext(AuthContext);
 
-// Axios base URL + auth interceptor
+/**
+ * AXIOS SETUP
+ * Axios is our "Messenger" that sends requests to the Java Backend.
+ * We add a "Security Card" (JWT Token) to every request here.
+ */
 const api = axios.create({ baseURL: '/api' });
 api.interceptors.request.use(cfg => {
   const token = localStorage.getItem('fb_token');
-  if (token) cfg.headers.Authorization = `Bearer ${token}`;
+  if (token) cfg.headers.Authorization = `Bearer ${token}`; // Attaching the token
   return cfg;
 });
 window.api = api;
 
-// Toast helper
+/**
+ * TOAST HELPER
+ * A small function to show "Pop-up messages" (like "Saved successfully!").
+ */
 window.showToast = function(msg) {
   const t = document.createElement('div');
   t.className = 'toast';
   t.textContent = msg;
   document.body.appendChild(t);
-  setTimeout(() => t.remove(), 3100);
+  setTimeout(() => t.remove(), 3100); // Remove after 3 seconds
 };
 
-// Simple hash router
+/**
+ * ROUTING LOGIC
+ * Since this is a "Single Page App", we don't actually reload the page.
+ * We just change the "hash" (#) in the URL and show a different component.
+ */
 function getCurrentRoute() {
   const hash = window.location.hash || '#/';
   return hash.slice(1) || '/';
 }
 
+/**
+ * AUTH PROVIDER
+ * This component wraps the whole app and manages the login/logout functions.
+ */
 function AuthProvider({ children }) {
+  // Try to load the user from the browser's "Long term memory" (localStorage)
   const [user, setUser] = useState(() => {
     const raw = localStorage.getItem('fb_user');
     return raw ? JSON.parse(raw) : null;
@@ -55,27 +80,34 @@ function AuthProvider({ children }) {
   );
 }
 
+/**
+ * THE ROUTER
+ * This component looks at the URL and decides which "Page" to render.
+ */
 function Router() {
   const { user } = useAuth();
   const [route, setRoute] = useState(getCurrentRoute);
 
   useEffect(() => {
+    // Listen for when the user clicks "Back" or "Forward" in the browser
     const handler = () => setRoute(getCurrentRoute());
     window.addEventListener('hashchange', handler);
     return () => window.removeEventListener('hashchange', handler);
   }, []);
 
-  // Redirect unauthenticated users — render the target immediately (no black flash)
+  // SECURITY: Redirect users to login if they try to access a private page
   if (!user && !route.startsWith('/login') && !route.startsWith('/register') && !route.startsWith('/f/') && route !== '/') {
     window.location.hash = '#/login';
     return <LoginPage />;
   }
-  // Redirect authenticated users away from auth pages — render target immediately
+  
+  // REDIRECT: If already logged in, don't show the login page
   if (user && (route === '/login' || route === '/register')) {
     window.location.hash = '#/dashboard';
     return <DashboardPage />;
   }
 
+  // Which page matches the current URL?
   if (route === '/')                          return <LandingPage />;
   if (route === '/login')                     return <LoginPage />;
   if (route === '/register')                  return <RegisterPage />;
@@ -94,6 +126,7 @@ function Router() {
     return <FormViewPage publicId={publicId} />;
   }
 
+  // Default: Show 404 if no page matches
   return (
     <div className="page-center">
       <div className="text-center">
@@ -104,12 +137,14 @@ function Router() {
   );
 }
 
+/**
+ * THE NAVBAR
+ * The header at the top of the screen.
+ */
 function Navbar() {
   const { user, logout } = useAuth();
   
-  // Do not show the default navbar on the landing page
   if (getCurrentRoute() === '/') return null;
-  // If not logged in and not on landing page, no navbar either
   if (!user) return null;
   return (
     <nav className="navbar">
@@ -122,6 +157,9 @@ function Navbar() {
   );
 }
 
+/**
+ * MAIN APP COMPONENT
+ */
 function App() {
   return (
     <AuthProvider>
@@ -131,5 +169,6 @@ function App() {
   );
 }
 
+// Build the app inside the 'root' div on the HTML page
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(<App />);

@@ -6,17 +6,29 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * ResponseDto contains the templates for form submissions (answers).
+ */
 public class ResponseDto {
 
+    /**
+     * Template for when a person submits a form.
+     */
     @Data
     public static class SubmitResponseRequest {
         @Email
         private String respondentEmail;
 
-        /** Map of fieldId → answer value */
+        /** 
+         * A map where the Key is the Question ID and the Value is the Answer.
+         * Example: { 5: "Jeremia", 6: "jeremia@example.com" }
+         */
         private Map<Long, String> answers;
     }
 
+    /**
+     * Details for a single answer.
+     */
     @Data
     public static class AnswerDetail {
         private Long fieldId;
@@ -24,6 +36,9 @@ public class ResponseDto {
         private String answerValue;
     }
 
+    /**
+     * Details for a complete form submission, including all its answers.
+     */
     @Data
     public static class FormResponseDetail {
         private Long id;

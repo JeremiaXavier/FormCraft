@@ -1,18 +1,33 @@
-// ── RegisterPage.js ────────────────────────────────────────────────────────────
+/**
+ * RegisterPage.js — This page allows new users to create an account.
+ */
 function RegisterPage() {
   const { login } = useAuth();
+  
+  // Local state for the registration form fields
   const [form, setForm] = React.useState({ username: '', email: '', password: '' });
   const [error, setError] = React.useState('');
   const [loading, setLoading] = React.useState(false);
 
+  // Updates form state when the user types
   const handleChange = e => setForm(f => ({ ...f, [e.target.name]: e.target.value }));
 
+  /**
+   * HANDLE REGISTRATION SUBMISSION
+   */
   const handleSubmit = async e => {
     e.preventDefault();
-    setError(''); setLoading(true);
+    setError(''); 
+    setLoading(true);
+    
     try {
+      // 1. Send the new user details to the backend
       const { data } = await api.post('/auth/register', form);
+      
+      // 2. Automatically log them in after a successful register
       login({ username: data.username, email: data.email }, data.token);
+      
+      // 3. Send them to their new dashboard
       window.location.hash = '#/dashboard';
     } catch (err) {
       setError(err.response?.data?.error || 'Registration failed. Try a different username/email.');
@@ -31,6 +46,7 @@ function RegisterPage() {
         {error && <div className="alert alert-danger">{error}</div>}
 
         <form onSubmit={handleSubmit}>
+          {/* Username Input */}
           <div className="form-group">
             <label className="form-label">Username<span className="required">*</span></label>
             <input
@@ -42,6 +58,8 @@ function RegisterPage() {
               required minLength={3} maxLength={50}
             />
           </div>
+
+          {/* Email Input */}
           <div className="form-group">
             <label className="form-label">Email<span className="required">*</span></label>
             <input
@@ -54,6 +72,8 @@ function RegisterPage() {
               required
             />
           </div>
+
+          {/* Password Input */}
           <div className="form-group">
             <label className="form-label">Password<span className="required">*</span></label>
             <input
@@ -66,6 +86,7 @@ function RegisterPage() {
               required minLength={6}
             />
           </div>
+
           <button type="submit" className="btn btn-primary btn-block" disabled={loading}>
             {loading ? 'Creating account…' : 'Create Account'}
           </button>

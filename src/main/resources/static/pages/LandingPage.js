@@ -1,10 +1,16 @@
-// ── LandingPage.js ────────────────────────────────────────────────────────────
+/**
+ * LandingPage.js — This is the "Front Door" of the application.
+ * It's what users see before they log in.
+ */
 function LandingPage() {
-  const { user } = useAuth();
+  const { user } = useAuth(); // Check if the visitor is already logged in
   
   return (
     <div style={{ background: 'var(--bg)', minHeight: '100vh', overflow: 'hidden' }}>
-      {/* Navbar area for Landing Page only */}
+      
+      {/* --- CUSTOM NAVBAR ---
+          The landing page has a special transparent navbar.
+      */}
       <nav className="navbar" style={{ background: 'transparent', borderBottom: 'none', position: 'absolute', width: '100%' }}>
         <a href="#/" className="navbar-brand">⚡ FormCraft</a>
         <div className="navbar-actions">
@@ -19,7 +25,9 @@ function LandingPage() {
         </div>
       </nav>
 
-      {/* Hero Section */}
+      {/* --- HERO SECTION ---
+          The big "attention-grabbing" part of the page.
+      */}
       <header className="hero-section">
         <div className="hero-content">
           <div className="badge badge-success mb-3" style={{ margin: '0 auto', display: 'inline-flex' }}>✨ Free & Simple forever</div>
@@ -36,11 +44,13 @@ function LandingPage() {
           </div>
         </div>
         
-        {/* Decorative background glow */}
+        {/* Decorative background glow (the purple blur) */}
         <div className="hero-glow"></div>
       </header>
 
-      {/* Features Section */}
+      {/* --- FEATURES SECTION ---
+          Explains why people should use FormCraft.
+      */}
       <section className="features-section container">
         <div className="text-center mb-4">
           <h2 style={{ fontSize: '2rem' }}>Everything you need</h2>
@@ -71,7 +81,7 @@ function LandingPage() {
         </div>
       </section>
 
-      {/* Footer */}
+      {/* --- FOOTER --- */}
       <footer style={{ borderTop: '1px solid var(--border)', padding: '3rem 0', textAlign: 'center', marginTop: '4rem' }}>
         <p className="text-muted">© 2026 FormCraft. A minimal form builder.</p>
       </footer>

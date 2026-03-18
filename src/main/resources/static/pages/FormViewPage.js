@@ -1,13 +1,23 @@
-// ── FormViewPage.js — Public form fill page (no auth required) ────────────────
+/**
+ * FormViewPage.js — This is the public page!
+ * This is what respondents see when they click a form link.
+ * Since anyone can access it, no login is required here.
+ */
 function FormViewPage({ publicId }) {
-  const [form, setForm]       = React.useState(null);
-  const [answers, setAnswers] = React.useState({});
-  const [email, setEmail]     = React.useState('');
+  // --- STATE ---
+  const [form, setForm]       = React.useState(null); // The form structure (title, questions)
+  const [answers, setAnswers] = React.useState({}); // Stores the respondent's answers
+  const [email, setEmail]     = React.useState(''); // Optional email of the respondent
   const [loading, setLoading] = React.useState(true);
   const [submitting, setSubmitting] = React.useState(false);
-  const [submitted, setSubmitted]   = React.useState(false);
+  const [submitted, setSubmitted]   = React.useState(false); // Shows "Thank You" message if true
   const [error, setError]     = React.useState('');
 
+  /**
+   * LOAD THE PUBLIC FORM
+   * Note: We use a different API endpoint (/public/forms) that doesn't 
+   * require a security token.
+   */
   React.useEffect(() => {
     api.get(`/public/forms/${publicId}`)
       .then(({ data }) => { setForm(data); setLoading(false); })
@@ -20,36 +30,48 @@ function FormViewPage({ publicId }) {
       });
   }, [publicId]);
 
+  // Helper to record a single answer
   const handleAnswer = (fieldId, value) => {
     setAnswers(a => ({ ...a, [fieldId]: value }));
   };
 
+  // Special helper for checkboxes since they can have multiple values
   const handleCheckbox = (fieldId, option, checked) => {
     setAnswers(a => {
       const current = a[fieldId] ? a[fieldId].split(',').filter(Boolean) : [];
       const next = checked ? [...current, option] : current.filter(o => o !== option);
-      return { ...a, [fieldId]: next.join(',') };
+      return { ...a, [fieldId]: next.join(',') }; // Store as a comma-separated string
     });
   };
 
+  /**
+   * SUBMIT THE FORM
+   */
   const handleSubmit = async e => {
     e.preventDefault();
-    // Validate required fields
+    
+    // Check if all "Required" fields have an answer
     for (const field of form.fields) {
       if (field.required && !answers[field.id]) {
         setError(`"${field.label}" is required.`);
         return;
       }
     }
-    setError(''); setSubmitting(true);
+    
+    setError(''); 
+    setSubmitting(true);
+    
     try {
+      // The backend expects field IDs to be numbers, so we convert them here
       const numericAnswers = {};
       Object.entries(answers).forEach(([k, v]) => { numericAnswers[Number(k)] = v; });
+      
       await api.post(`/public/forms/${publicId}/submit`, {
         respondentEmail: email || null,
         answers: numericAnswers
       });
-      setSubmitted(true);
+      
+      setSubmitted(true); // Success! Hide the form and show the "Thank You" screen
     } catch {
       setError('Submission failed. Please try again.');
     } finally {
@@ -59,6 +81,7 @@ function FormViewPage({ publicId }) {
 
   if (loading) return <div className="spinner-wrap"><div className="spinner" /></div>;
 
+  // ERROR STATE: If the form is closed or doesn't exist
   if (error && !form) return (
     <div className="page-center">
       <div className="card auth-card text-center">
@@ -68,6 +91,7 @@ function FormViewPage({ publicId }) {
     </div>
   );
 
+  // SUCCESS STATE: Shown after the user clicks submit
   if (submitted) return (
     <div className="page-center">
       <div className="card auth-card text-center">
@@ -80,7 +104,8 @@ function FormViewPage({ publicId }) {
 
   return (
     <div style={{ background: 'var(--bg)', minHeight: '100vh', paddingBottom: '4rem' }}>
-      {/* Header banner */}
+      
+      {/* Banner / Header */}
       <div style={{
         background: 'linear-gradient(135deg, rgba(124,109,250,0.2) 0%, transparent 60%)',
         borderBottom: '1px solid var(--border)',
@@ -97,7 +122,7 @@ function FormViewPage({ publicId }) {
         {error && <div className="alert alert-danger">{error}</div>}
 
         <form onSubmit={handleSubmit}>
-          {/* Optional email */}
+          {/* Optional Email Input */}
           <div className="form-view-field">
             <span className="field-label text-muted">Your Email (optional)</span>
             <input
@@ -109,6 +134,9 @@ function FormViewPage({ publicId }) {
             />
           </div>
 
+          {/* DYNAMIC FIELD RENDERING
+              We loop through each question and show the correct input type (text, radio, etc.)
+          */}
           {form.fields.map(field => {
             const options = field.optionsJson
               ? field.optionsJson.split(',').map(s => s.trim()).filter(Boolean)
@@ -122,6 +150,7 @@ function FormViewPage({ publicId }) {
                   {field.required && <span className="required" style={{ color: 'var(--danger)', marginLeft: 3 }}>*</span>}
                 </span>
 
+                {/* --- INPUT TYPES --- */}
                 {field.fieldType === 'TEXT' && (
                   <input className="form-control" placeholder="Your answer"
                     value={currentValue}

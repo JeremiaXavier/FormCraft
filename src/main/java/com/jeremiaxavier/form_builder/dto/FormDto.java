@@ -9,8 +9,14 @@ import lombok.Data;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * FormDto contains all the data templates for creating, updating, and viewing forms.
+ */
 public class FormDto {
 
+    /**
+     * Template for a single question in a form.
+     */
     @Data
     public static class FormFieldRequest {
         @NotBlank @Size(max = 500)
@@ -19,13 +25,16 @@ public class FormDto {
         @NotNull
         private FieldType fieldType;
 
-        /** Comma-separated options for SELECT / RADIO / CHECKBOX */
+        /** Options like "Red,Blue,Green" if it's a dropdown or choice list. */
         private String optionsJson;
 
         private boolean required;
         private int orderIndex;
     }
 
+    /**
+     * Template for creating a brand new form.
+     */
     @Data
     public static class CreateFormRequest {
         @NotBlank @Size(max = 200)
@@ -38,6 +47,9 @@ public class FormDto {
         private List<FormFieldRequest> fields;
     }
 
+    /**
+     * Template for updating an existing form.
+     */
     @Data
     public static class UpdateFormRequest {
         @NotBlank @Size(max = 200)
@@ -52,8 +64,11 @@ public class FormDto {
         private List<FormFieldRequest> fields;
     }
 
-    // ── Response DTOs ────────────────────────────────────────────────────────
+    // ── Response DTOs (Data sent FROM the server TO the user) ────────────────
 
+    /**
+     * How a question looks when sent to the frontend.
+     */
     @Data
     public static class FormFieldResponse {
         private Long id;
@@ -64,6 +79,9 @@ public class FormDto {
         private int orderIndex;
     }
 
+    /**
+     * A "preview" of a form for the dashboard list.
+     */
     @Data
     public static class FormSummary {
         private Long id;
@@ -76,6 +94,9 @@ public class FormDto {
         private int fieldCount;
     }
 
+    /**
+     * All the details of a form, including all its questions.
+     */
     @Data
     public static class FormDetail {
         private Long id;

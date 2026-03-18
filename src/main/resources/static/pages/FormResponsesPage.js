@@ -1,15 +1,24 @@
-// ── FormResponsesPage.js ──────────────────────────────────────────────────────
+/**
+ * FormResponsesPage.js — This page shows all the answers collected by a form.
+ * It's only accessible to the creator of the form.
+ */
 function FormResponsesPage({ formId }) {
-  const [formTitle, setFormTitle]   = React.useState('');
-  const [responses, setResponses]   = React.useState([]);
-  const [fields, setFields]         = React.useState([]);
+  // --- STATE ---
+  const [formTitle, setFormTitle]   = React.useState(''); // The name of the form
+  const [responses, setResponses]   = React.useState([]); // The list of user submissions
+  const [fields, setFields]         = React.useState([]); // The original questions (needed to show labels)
   const [loading, setLoading]       = React.useState(true);
   const [error, setError]           = React.useState('');
 
+  /**
+   * LOAD DATA
+   * We need both the Form definition (for labels) and the Responses (for values).
+   * Promise.all runs both requests at the same time for speed.
+   */
   React.useEffect(() => {
     Promise.all([
-      api.get(`/forms/${formId}`),
-      api.get(`/forms/${formId}/responses`)
+      api.get(`/forms/${formId}`), // Request 1: Get form details
+      api.get(`/forms/${formId}/responses`) // Request 2: Get submissions
     ])
       .then(([formRes, respRes]) => {
         setFormTitle(formRes.data.title);
@@ -25,6 +34,7 @@ function FormResponsesPage({ formId }) {
   return (
     <main>
       <div className="container responses-wrapper">
+        {/* Header Section */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
           <div>
             <h2 className="mb-1">Responses</h2>
@@ -41,6 +51,7 @@ function FormResponsesPage({ formId }) {
 
         {error && <div className="alert alert-danger">{error}</div>}
 
+        {/* EMPTY STATE */}
         {responses.length === 0 ? (
           <div className="empty-state">
             <div className="empty-state-icon">📭</div>
@@ -48,6 +59,7 @@ function FormResponsesPage({ formId }) {
             <p className="text-muted mb-3">Share the form link and responses will appear here</p>
           </div>
         ) : (
+          /* LIST OF RESPONSE CARDS */
           <div>
             {responses.map((response, rIdx) => (
               <div key={response.id} className="card mb-2" style={{ padding: '1.25rem 1.5rem' }}>
@@ -64,7 +76,11 @@ function FormResponsesPage({ formId }) {
                     </span>
                   </div>
                 </div>
+                
+                {/* Horizontal Divider */}
                 <div className="divider" style={{ margin: '0.75rem 0' }} />
+                
+                {/* Answers Grid: We map through the QUESTIONS and find the matching ANSWER */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '0.85rem' }}>
                   {fields.map(field => {
                     const ans = response.answers.find(a => a.fieldId === field.id);

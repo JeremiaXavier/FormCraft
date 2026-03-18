@@ -10,6 +10,11 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
+/**
+ * The PublicController is special because it allows anyone to access it,
+ * even if they aren't logged in. This is necessary so people can actually
+ * FILL OUT your forms without needing an account on your site.
+ */
 @RestController
 @RequestMapping("/api/public")
 @RequiredArgsConstructor
@@ -18,18 +23,26 @@ public class PublicController {
     private final FormService formService;
     private final ResponseService responseService;
 
-    /** Get form structure (no auth required — used by respondents) */
+    /** 
+     * This method lets a respondent see the questions in a form so they can answer them.
+     * It uses a "publicId" (a long, secret-looking string) instead of a simple number
+     * to make it harder for people to guess other forms.
+     */
     @GetMapping("/forms/{publicId}")
     public ResponseEntity<FormDetail> getPublicForm(@PathVariable String publicId) {
         return ResponseEntity.ok(formService.getPublicForm(publicId));
     }
 
-    /** Submit a form response (no auth required) */
+    /** 
+     * This is the "Submit" button's destination. 
+     * It saves the answers from the respondent into the database.
+     */
     @PostMapping("/forms/{publicId}/submit")
     public ResponseEntity<Map<String, String>> submitResponse(
             @PathVariable String publicId,
             @RequestBody SubmitResponseRequest req) {
         responseService.submitResponse(publicId, req);
+        // We send back a generic "Thank you" message.
         return ResponseEntity.ok(Map.of("message", "Response submitted successfully"));
     }
 }

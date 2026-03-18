@@ -1,4 +1,8 @@
-// ── FormBuilderPage.js ─────────────────────────────────────────────────────────
+/**
+ * FormBuilderPage.js — This is where the magic happens!
+ * This page allows users to drag-and-drop (figuratively) questions to build a form.
+ */
+
 const FIELD_TYPES = [
   { value: 'TEXT',      label: 'Short Text' },
   { value: 'TEXTAREA',  label: 'Long Text' },
@@ -10,14 +14,22 @@ const FIELD_TYPES = [
   { value: 'CHECKBOX',  label: 'Checkboxes' },
 ];
 
+// These field types need the user to provide "Options" (like Red, Blue, Green)
 const OPTION_TYPES = ['SELECT', 'RADIO', 'CHECKBOX'];
 
+/**
+ * FIELD EDITOR COMPONENT
+ * This represents a single question in the "New Form" list.
+ */
 function FieldEditor({ field, index, onChange, onRemove, onMoveUp, onMoveDown, isFirst, isLast }) {
   const [optionInput, setOptionInput] = React.useState('');
 
+  // Helper to update a property of this specific field
   const update = (key, val) => onChange({ ...field, [key]: val });
+  
   const needsOptions = OPTION_TYPES.includes(field.fieldType);
 
+  // Convert the comma-separated options string into an array for the UI chips
   const currentOptions = field.optionsJson
     ? field.optionsJson.split(',').map(s => s.trim()).filter(Boolean)
     : [];
@@ -37,6 +49,7 @@ function FieldEditor({ field, index, onChange, onRemove, onMoveUp, onMoveDown, i
 
   return (
     <div className="field-block">
+      {/* Field Header: Shows the number and move/remove buttons */}
       <div className="field-block-header">
         <span className="field-index">Field {index + 1}</span>
         <div className="flex gap-sm">
@@ -50,6 +63,7 @@ function FieldEditor({ field, index, onChange, onRemove, onMoveUp, onMoveDown, i
         </div>
       </div>
 
+      {/* Field Label Input */}
       <div className="form-group">
         <label className="form-label">Field Label<span className="required">*</span></label>
         <input
@@ -60,6 +74,7 @@ function FieldEditor({ field, index, onChange, onRemove, onMoveUp, onMoveDown, i
         />
       </div>
 
+      {/* Field Type Select & Required Checkbox */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
         <div className="form-group" style={{ marginBottom: 0 }}>
           <label className="form-label">Field Type</label>
@@ -85,6 +100,7 @@ function FieldEditor({ field, index, onChange, onRemove, onMoveUp, onMoveDown, i
         </div>
       </div>
 
+      {/* Options Section (Only shows if type is Dropdown, Radio, or Checkbox) */}
       {needsOptions && (
         <div className="options-input mt-2">
           <label className="form-label">Options</label>
@@ -116,6 +132,9 @@ function FieldEditor({ field, index, onChange, onRemove, onMoveUp, onMoveDown, i
   );
 }
 
+/**
+ * MAIN FORM BUILDER PAGE
+ */
 function FormBuilderPage({ formId }) {
   const isEdit = Boolean(formId);
   const [title, setTitle]       = React.useState('');
@@ -127,6 +146,9 @@ function FormBuilderPage({ formId }) {
   const [error, setError]       = React.useState('');
   const [success, setSuccess]   = React.useState('');
 
+  /**
+   * LOAD DATA (if editing)
+   */
   React.useEffect(() => {
     if (!isEdit) return;
     api.get(`/forms/${formId}`)
@@ -140,6 +162,7 @@ function FormBuilderPage({ formId }) {
       .finally(() => setLoading(false));
   }, [formId]);
 
+  // Adds a blank question to the end of the list
   const addField = () => {
     setFields(f => [...f, {
       label: '', fieldType: 'TEXT', optionsJson: '', required: false, orderIndex: f.length
@@ -163,6 +186,10 @@ function FormBuilderPage({ formId }) {
     });
   };
 
+  /**
+   * SAVE FORM
+   * Sends everything (title, desc, questions) to the Java Backend.
+   */
   const handleSubmit = async e => {
     e.preventDefault();
     if (!title.trim()) { setError('Form title is required'); return; }
@@ -172,7 +199,7 @@ function FormBuilderPage({ formId }) {
       title: title.trim(),
       description: description.trim() || null,
       active,
-      fields: fields.map((f, i) => ({ ...f, orderIndex: i }))
+      fields: fields.map((f, i) => ({ ...f, orderIndex: i })) // Ensure order is correct
     };
 
     try {
@@ -182,6 +209,7 @@ function FormBuilderPage({ formId }) {
       } else {
         const { data } = await api.post('/forms', payload);
         setSuccess('Form created!');
+        // Redirect to edit mode after 1 second so user can continue editing or see the link
         setTimeout(() => window.location.hash = `#/forms/${data.id}/edit`, 1000);
       }
     } catch (err) {
@@ -198,7 +226,8 @@ function FormBuilderPage({ formId }) {
       <div className="container">
         <form onSubmit={handleSubmit}>
           <div className="builder-layout">
-            {/* Left panel — fields */}
+            
+            {/* LEFT SIDE: The list of questions */}
             <div className="builder-main">
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '0.5rem' }}>
                 <h2>{isEdit ? 'Edit Form' : 'New Form'}</h2>
@@ -227,7 +256,7 @@ function FormBuilderPage({ formId }) {
               </button>
             </div>
 
-            {/* Right panel — form meta + save */}
+            {/* RIGHT SIDE: Title, Description, and Save button */}
             <div>
               <div className="card" style={{ position: 'sticky', top: '76px' }}>
                 <h3 className="mb-2">Form Settings</h3>

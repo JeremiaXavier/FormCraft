@@ -1,20 +1,36 @@
-// ── LoginPage.js ──────────────────────────────────────────────────────────────
+/**
+ * LoginPage.js — This page allows existing users to log in.
+ */
 function LoginPage() {
-  const { login } = useAuth();
+  const { login } = useAuth(); // Access the 'login' function from our App context
+  
+  // Local state to keep track of what the user types
   const [form, setForm] = React.useState({ usernameOrEmail: '', password: '' });
   const [error, setError] = React.useState('');
   const [loading, setLoading] = React.useState(false);
 
+  // Update state whenever an input changes
   const handleChange = e => setForm(f => ({ ...f, [e.target.name]: e.target.value }));
 
+  /**
+   * HANDLE LOGIN SUBMISSION
+   */
   const handleSubmit = async e => {
-    e.preventDefault();
-    setError(''); setLoading(true);
+    e.preventDefault(); // Stop the page from reloading
+    setError(''); 
+    setLoading(true);
+
     try {
+      // 1. Send form data to the backend
       const { data } = await api.post('/auth/login', form);
+      
+      // 2. If successful, tell our Auth Context to store the user & token
       login({ username: data.username, email: data.email }, data.token);
+      
+      // 3. Move the user to the Dashboard
       window.location.hash = '#/dashboard';
     } catch (err) {
+      // If the backend says "No", show the error message
       setError(err.response?.data?.error || 'Login failed. Please try again.');
     } finally {
       setLoading(false);
@@ -31,6 +47,7 @@ function LoginPage() {
         {error && <div className="alert alert-danger">{error}</div>}
 
         <form onSubmit={handleSubmit}>
+          {/* Username Input */}
           <div className="form-group">
             <label className="form-label">Username or Email</label>
             <input
@@ -42,6 +59,8 @@ function LoginPage() {
               required
             />
           </div>
+
+          {/* Password Input */}
           <div className="form-group">
             <label className="form-label">Password</label>
             <input
@@ -54,6 +73,7 @@ function LoginPage() {
               required
             />
           </div>
+
           <button type="submit" className="btn btn-primary btn-block" disabled={loading}>
             {loading ? 'Signing in…' : 'Sign In'}
           </button>

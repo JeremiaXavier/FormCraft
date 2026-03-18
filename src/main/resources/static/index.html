@@ -5,21 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FormCraft — Build & Share Forms</title>
   <meta name="description" content="FormCraft is a minimal, powerful form builder. Create forms, share them, and collect responses — no account needed for respondents." />
+  
+  <!-- Importing fonts from Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  
+  <!-- Our CSS file for styling everything -->
   <link rel="stylesheet" href="/style.css" />
 
-  <!-- React + Babel standalone (CDN, no build step) -->
+  <!-- React & ReactDOM (the engine for our frontend) -->
+  <!-- We use unpkg.com as a CDN (Content Delivery Network) to load these directly -->
   <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  
+  <!-- Babel lets us write modern React code directly in the browser -->
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <!-- Axios for HTTP -->
+  
+  <!-- Axios is used to make API calls to our Java backend -->
   <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 </head>
 <body>
+  <!-- This is the 'anchor' where React will build our entire application -->
   <div id="root"></div>
 
-  <!-- Page components loaded before app.js -->
+  <!-- Loading all our React Page Components -->
   <script type="text/babel" src="/pages/LandingPage.js"   data-presets="react"></script>
   <script type="text/babel" src="/pages/LoginPage.js"     data-presets="react"></script>
   <script type="text/babel" src="/pages/RegisterPage.js"  data-presets="react"></script>
@@ -27,6 +36,8 @@
   <script type="text/babel" src="/pages/FormBuilderPage.js" data-presets="react"></script>
   <script type="text/babel" src="/pages/FormViewPage.js"  data-presets="react"></script>
   <script type="text/babel" src="/pages/FormResponsesPage.js" data-presets="react"></script>
+  
+  <!-- app.js is the 'brain' that orchestrates all the pages and routing -->
   <script type="text/babel" src="/app.js"                 data-presets="react"></script>
 </body>
 </html>

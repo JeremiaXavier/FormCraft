@@ -1,20 +1,28 @@
-/* === Reset & Base === */
+/* 
+ * RESET & BASE STYLES
+ * This section makes sure all browsers start with a clean slate.
+ */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+/* 
+ * CSS VARIABLES (DESIGN TOKENS)
+ * These are like "labels" for our colors and styles so we can reuse them easily.
+ * If we change a color here, it updates everywhere in the app!
+ */
 :root {
-  --bg:        #0d0f17;
-  --surface:   #13161f;
-  --card:      rgba(255,255,255,0.045);
-  --border:    rgba(255,255,255,0.08);
-  --accent:    #7c6dfa;
-  --accent2:   #a78bfa;
-  --success:   #34d399;
-  --danger:    #f87171;
-  --text:      #e2e8f0;
-  --muted:     #64748b;
-  --radius:    12px;
-  --radius-lg: 18px;
-  --shadow:    0 8px 32px rgba(0,0,0,0.45);
+  --bg:        #0d0f17; /* Very dark blue background */
+  --surface:   #13161f; /* Slightly lighter blue for sections */
+  --card:      rgba(255,255,255,0.045); /* Glass-like transparent white */
+  --border:    rgba(255,255,255,0.08);  /* Subtle border color */
+  --accent:    #7c6dfa; /* Main purple theme color */
+  --accent2:   #a78bfa; /* Lighter purple for highlights */
+  --success:   #34d399; /* Green for success messages */
+  --danger:    #f87171; /* Red for error messages */
+  --text:      #e2e8f0; /* Off-white for readable text */
+  --muted:     #64748b; /* Gray for less important text */
+  --radius:    12px;    /* Rounded corners */
+  --radius-lg: 18px;    /* More rounded corners for cards */
+  --shadow:    0 8px 32px rgba(0,0,0,0.45); /* Deep shadow for depth */
 }
 
 html, body { height: 100%; }
